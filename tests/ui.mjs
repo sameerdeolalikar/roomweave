@@ -32,6 +32,23 @@ try {
   const beforeSpaceEdit = await exported();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1050 });
+    await page.locator("#shape-bench").scrollIntoViewIfNeeded();
+    const dragBox = await page.locator("#shape-bench").boundingBox();
+    await page.mouse.move(dragBox.x + 10, dragBox.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(dragBox.x + 30, dragBox.y + 25, { steps: 3 });
+    assert.notEqual(await page.locator("#shape-bench").getAttribute("transform"), "translate(500 500)");
+    await page.locator("#shape-bench").dispatchEvent("pointercancel");
+    await page.mouse.up();
+    assert.equal(await page.locator("#shape-bench").getAttribute("transform"), "translate(500 500)");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "shape-bench");
+    assert.equal(await page.locator("#undo").isDisabled(), true);
+    await page.keyboard.press("ArrowRight");
+    await ready();
+    assert.equal((await exported()).objects.find((x) => x.id === "bench").x, 510);
+    await page.click("#undo");
+    await ready();
+    assert.deepEqual(await exported(), beforeSpaceEdit);
     await page.locator("#shape-bench").focus();
     await page.keyboard.press("Enter");
     await page.fill("#field-x", "0");

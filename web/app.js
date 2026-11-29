@@ -575,7 +575,7 @@ function renderWorkspace() {
       };
       g.onpointercancel = () => {
         clean();
-        renderWorkspace();
+        render();
       };
     };
     drawing.append(g);
