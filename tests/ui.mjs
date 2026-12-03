@@ -167,6 +167,24 @@ try {
   await ready();
   const key = await page.inputValue("#library");
   assert(key);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1050 });
+    await page.locator("#new").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => document.getElementById("status").textContent === "Fictional sample ready.",
+    );
+    await ready();
+    assert.equal(await page.inputValue("#library"), "");
+    await page.selectOption("#library", key);
+    await page.click("#open");
+    await page.waitForFunction(
+      () => document.getElementById("status").textContent === "Saved document opened.",
+    );
+    assert.equal(await page.inputValue("#library"), key);
+    assert.deepEqual(await exported(), expected);
+  }
+  await page.setViewportSize({ width: 1440, height: 1050 });
   await page.reload();
   await ready();
   await page.selectOption("#library", key);
@@ -221,6 +239,7 @@ try {
   await ready();
   assert.match(await page.locator("#error").textContent(), /unsupported characters/);
   assert.deepEqual(await exported(), expected);
+  assert.equal(await page.inputValue("#library"), key);
   const validLabel = structuredClone(expected);
   validLabel.objects[0].name = "Café & <work> 工具 🪑";
   await page.setInputFiles("#import", {
@@ -234,6 +253,7 @@ try {
   );
   await ready();
   assert.deepEqual(await exported(), validLabel);
+  assert.equal(await page.inputValue("#library"), "");
   const labelDownload = page.waitForEvent("download");
   await page.click("#visual-export");
   const labelSvg = await readFile(await (await labelDownload).path(), "utf8");

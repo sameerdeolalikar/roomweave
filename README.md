@@ -47,6 +47,8 @@ Documents have at most 150 entries; the library supports 100 documents. Request/
 
 Save requests create a document only when its ID is omitted or `null` and its revision is zero. An empty ID is rejected without changing the library.
 
+Loading a fresh sample or importing a document clears the saved-library selection. Rejected imports preserve the current document and selection; saved documents remain available to reopen.
+
 Numeric editor fields require an explicit value. Clearing a coordinate or clearance field produces a validation error and preserves the document; enter `0` when zero is intended.
 
 Titles and object names must contain XML-compatible text so SVG exports remain readable. Unsupported control characters and unpaired Unicode surrogates are rejected without changing the document; ordinary Unicode, tabs and line breaks are supported.
