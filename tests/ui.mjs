@@ -85,6 +85,17 @@ try {
     await page.click("#undo");
     await ready();
     assert.deepEqual(await exported(), beforeSpaceEdit);
+    await page.locator("#shape-bench").focus();
+    await page.keyboard.press("Enter");
+    await apply();
+    assert.equal(await page.locator("#undo").isDisabled(), true);
+    assert.equal(await page.locator("#redo").isDisabled(), false);
+    assert.deepEqual(await exported(), beforeSpaceEdit);
+    await page.click("#redo");
+    await ready();
+    assert.equal((await exported()).objects.find((x) => x.id === "bench").x, 520);
+    await page.click("#undo");
+    await ready();
   }
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.locator("#shape-bench").focus();
@@ -167,6 +178,11 @@ try {
   await ready();
   const key = await page.inputValue("#library");
   assert(key);
+  await page.click("#settings");
+  await page.fill("#field-title", "  " + expected.title + "  ");
+  await apply();
+  assert.equal(await page.locator("#revision").textContent(), "Saved revision 1");
+  assert.deepEqual(await exported(), expected);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1050 });
     await page.locator("#new").focus();

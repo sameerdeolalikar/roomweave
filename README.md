@@ -61,6 +61,8 @@ Rejected out-of-bounds nudges preserve keyboard focus and position, so the next 
 
 Cancelled drags restore the original position and preserve keyboard focus without adding an undo step. Arrow-key nudging remains available immediately after cancellation.
 
+Applying unchanged object or document settings preserves the saved state and undo/redo history. Changes are compared after validation, including trimming surrounding whitespace from names and titles.
+
 ## Planned development
 
 [ROADMAP.md](ROADMAP.md) specifies approximately **68–100 hours** of proposed work with acceptance criteria. [QUALITY-PLAN.md](QUALITY-PLAN.md) describes representative review dimensions and transition cases. Estimates are future engineering effort, not completed hours or promised paid work. [CONTRIBUTING.md](CONTRIBUTING.md) explains contribution conventions.
