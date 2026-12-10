@@ -427,9 +427,17 @@ function renderInspector() {
   aside.replaceChildren(
     node("h2", KIND === "pageloom" ? "Layers · back to front" : "Objects"),
   );
-  for (const o of doc[KEY].filter((o) =>
-    o.name.toLowerCase().includes(query),
-  )) {
+  const matches = doc[KEY].filter((o) => o.name.toLowerCase().includes(query));
+  if (!matches.length) {
+    aside.append(node(
+      "p",
+      doc[KEY].length
+        ? "No objects match your search. Clear the search to show all objects."
+        : "No objects yet. Add an object to start planning.",
+      "muted",
+    ));
+  }
+  for (const o of matches) {
     const row = node("div", undefined, "layer"),
       choose = button(
         o.name + (o.locked ? " · locked" : ""),

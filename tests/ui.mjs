@@ -32,6 +32,18 @@ try {
   const beforeSpaceEdit = await exported();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1050 });
+    await page.click("#select-bench");
+    await page.fill("#search", "no matching object");
+    await page.getByText("No objects match your search. Clear the search to show all objects.", { exact: true }).waitFor();
+    assert.equal(await page.locator("#inspector .layer").count(), 0);
+    assert.equal(await page.locator("#drawing g.object").count(), beforeSpaceEdit.objects.length);
+    await page.locator("#search").focus();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.press("Backspace");
+    assert.equal(await page.locator("#inspector .layer").count(), beforeSpaceEdit.objects.length);
+    assert.equal(await page.getByText("No objects match your search.", { exact: false }).count(), 0);
+    assert.match(await page.locator("#select-bench").getAttribute("class"), /selected/);
+    assert.deepEqual(await exported(), beforeSpaceEdit);
     await page.locator("#shape-bench").scrollIntoViewIfNeeded();
     const dragBox = await page.locator("#shape-bench").boundingBox();
     await page.mouse.move(dragBox.x + 10, dragBox.y + 10);
@@ -282,6 +294,21 @@ try {
   }, labelSvg);
   assert.deepEqual(parsedLabel, { invalid: false, name: validLabel.objects[0].name });
   await ready();
+  await page.setInputFiles("#import", {
+    name: "empty-room.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ ...expected, objects: [] })),
+  });
+  await page.getByText("No objects yet. Add an object to start planning.", { exact: true }).waitFor();
+  await ready();
+  assert.equal(await page.locator("#inspector .layer").count(), 0);
+  await page.click("#add");
+  await apply();
+  assert.equal((await exported()).objects.length, 1);
+  assert.equal(await page.getByText("No objects yet.", { exact: false }).count(), 0);
+  await page.click("#undo");
+  await ready();
+  await page.getByText("No objects yet. Add an object to start planning.", { exact: true }).waitFor();
   await page.setInputFiles("#import", "examples/sample.json");
   await page.waitForFunction(
     () =>

@@ -63,6 +63,8 @@ Cancelled drags restore the original position and preserve keyboard focus withou
 
 Applying unchanged object or document settings preserves the saved state and undo/redo history. Changes are compared after validation, including trimming surrounding whitespace from names and titles.
 
+The object list distinguishes an empty room from a search with no matches and explains the next action. Searching filters only the list; it preserves the room layout and selected object.
+
 ## Planned development
 
 [ROADMAP.md](ROADMAP.md) specifies approximately **68–100 hours** of proposed work with acceptance criteria. [QUALITY-PLAN.md](QUALITY-PLAN.md) describes representative review dimensions and transition cases. Estimates are future engineering effort, not completed hours or promised paid work. [CONTRIBUTING.md](CONTRIBUTING.md) explains contribution conventions.
